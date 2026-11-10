@@ -20,6 +20,8 @@ export interface Project {
   comentario: string
   /** Carpeta de Drive con todo el material del proyecto. */
   enlaceMateriales: string | null
+  /** Notas internas del proyecto (no son las observaciones del cliente del flujo). */
+  observaciones?: string | null
   diasSinResponder: number | null
   fechaEntrega: string | null
   /** Compromiso de entrega del diseño, aparte de la entrega final. */
@@ -110,6 +112,18 @@ export interface HistorialEtapa {
   usuarioId: number | null
   createdAt: string
   usuario: { id: number; name: string; user: string } | null
+}
+
+/** Un cambio de `estadoPago`. `estadoAnterior` es null en la fila del alta. */
+export interface HistorialPago {
+  id: number
+  proyectoId: number
+  estadoAnterior: string | null
+  estadoNuevo: string
+  nota: string | null
+  usuarioId: number | null
+  usuario: { id: number; name: string; user: string } | null
+  createdAt: string
 }
 
 export interface AnaliticaMes {

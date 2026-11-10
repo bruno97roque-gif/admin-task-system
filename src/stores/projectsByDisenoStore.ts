@@ -10,6 +10,7 @@ function buildUpdatePayloadFromProject(
   project: Project,
   overrides: {
     comentario: string
+    observaciones: string
     fechaEntregaDiseno: string | null
     estadoProyecto: string
   },
@@ -20,6 +21,7 @@ function buildUpdatePayloadFromProject(
     grupo: project.grupo,
     seguimientoId: project.seguimientoId,
     comentario: overrides.comentario,
+    observaciones: overrides.observaciones.trim() || null,
     tecnologia: project.tecnologia,
     tipoProyecto: project.tipoProyecto,
     estadoPago: project.estadoPago,
@@ -42,6 +44,7 @@ interface ProjectsByDisenoState {
     project: Project,
     data: {
       comentario: string
+      observaciones: string
       fechaEntregaDiseno: string | null
       estadoProyecto: string
     },
@@ -75,6 +78,7 @@ export const useProjectsByDisenoStore = create<ProjectsByDisenoState>((set) => (
         project.id,
         buildUpdatePayloadFromProject(project, {
           comentario: data.comentario.trim(),
+          observaciones: data.observaciones,
           fechaEntregaDiseno: data.fechaEntregaDiseno,
           estadoProyecto: data.estadoProyecto,
         }),

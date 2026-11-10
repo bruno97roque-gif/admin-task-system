@@ -10,6 +10,7 @@ function buildUpdatePayloadFromProject(
   project: Project,
   overrides: {
     comentario: string
+    observaciones: string
     fechaEntrega: string | null
     estadoProyecto: string
   },
@@ -20,6 +21,7 @@ function buildUpdatePayloadFromProject(
     grupo: project.grupo,
     seguimientoId: project.seguimientoId,
     comentario: overrides.comentario,
+    observaciones: overrides.observaciones.trim() || null,
     tecnologia: project.tecnologia,
     tipoProyecto: project.tipoProyecto,
     estadoPago: project.estadoPago,
@@ -39,6 +41,7 @@ interface ProjectsByProgramadorState {
     project: Project,
     data: {
       comentario: string
+      observaciones: string
       fechaEntrega: string | null
       estadoProyecto: string
     },
@@ -74,6 +77,7 @@ export const useProjectsByProgramadorStore = create<ProjectsByProgramadorState>(
         project.id,
         buildUpdatePayloadFromProject(project, {
           comentario: data.comentario.trim(),
+          observaciones: data.observaciones,
           fechaEntrega: data.fechaEntrega,
           estadoProyecto: data.estadoProyecto,
         }),

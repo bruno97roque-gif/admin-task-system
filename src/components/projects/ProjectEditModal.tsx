@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import type { AppUser, Project } from '../../types'
-import type { UpdateProjectRequest } from '../../services/api'
+import { registrarPagoRequest, type UpdateProjectRequest } from '../../services/api'
 import { useAuthStore } from '../../stores/authStore'
 import { useRolesStore } from '../../stores/rolesStore'
 import { useSeguimientosStore } from '../../stores/seguimientosStore'
@@ -10,6 +10,8 @@ import { getUsersByRoleName, toSelectOptions } from '../../utils/assignableUsers
 import { TIPO_PROYECTO_OPTIONS } from '../../utils/projectType'
 import { getEstadoProyectoOptions } from '../../utils/projectStatus'
 import { toDateInputValue } from '../../utils/date'
+import { esAdministracion } from '../../utils/roleAccess'
+import { HistorialPagos } from './HistorialPagos'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { DateInput } from '../ui/DateInput'
@@ -37,8 +39,10 @@ interface ProjectForm {
   grupo: string
   seguimientoId: string
   comentario: string
+  observaciones: string
   tecnologia: string
   estadoPago: string
+  notaPago: string
   estadoProyecto: string
   diasSinResponder: string
   fechaEntrega: string
@@ -85,6 +89,12 @@ export function ProjectEditModal({
   const roles = useRolesStore((s) => s.roles)
   const fetchRoles = useRolesStore((s) => s.fetchRoles)
 
+  const [verObservaciones, setVerObservaciones] = useState(false)
+  const [recargarPagos, setRecargarPagos] = useState(0)
+  // El estado de pago que ya tiene el API. Se adelanta al registrar el pago
+  // para que, si después falla el PATCH, reintentar no lo mande otra vez (409).
+  const [pagoGuardado, setPagoGuardado] = useState('')
+
   const {
     register,
     handleSubmit,
@@ -101,6 +111,8 @@ export function ProjectEditModal({
     // en el DOM antes de resetear el form, si no el <select> no encuentra
     // el value y queda en blanco.
     Promise.all([fetchSeguimientos(), fetchUsers(), fetchRoles()]).then(() => {
+      setVerObservaciones(Boolean(project.observaciones))
+      setPagoGuardado(project.estadoPago ?? '')
       reset({
         name: project.name,
         descripcion: project.descripcion,
@@ -109,8 +121,10 @@ export function ProjectEditModal({
         grupo: project.grupo,
         seguimientoId: String(project.seguimientoId),
         comentario: project.comentario ?? '',
+        observaciones: project.observaciones ?? '',
         tecnologia: project.tecnologia ?? '',
         estadoPago: project.estadoPago ?? '',
+        notaPago: '',
         estadoProyecto:
           project.estadoProyecto === 'Desarollo' ? 'Desarrollo' : (project.estadoProyecto ?? ''),
         diasSinResponder:
@@ -152,11 +166,11 @@ export function ProjectEditModal({
     grupo: data.grupo,
     seguimientoId: Number(data.seguimientoId),
     comentario: data.comentario.trim(),
+    observaciones: data.observaciones.trim() || null,
     tipoProyecto: showTipoProyecto
       ? data.tipoProyecto.trim() || null
       : (project?.tipoProyecto ?? null),
     tecnologia: data.tecnologia.trim() || null,
-    estadoPago: data.estadoPago.trim(),
     estadoProyecto: data.estadoProyecto.trim(),
     diasSinResponder: data.diasSinResponder.trim() ? Number(data.diasSinResponder) : null,
     fechaEntrega: data.fechaEntrega.trim() || null,
@@ -174,9 +188,9 @@ export function ProjectEditModal({
       payload.grupo !== actual.grupo ||
       payload.seguimientoId !== actual.seguimientoId ||
       payload.comentario !== actual.comentario ||
+      (payload.observaciones ?? null) !== (actual.observaciones ?? null) ||
       payload.tecnologia !== actual.tecnologia ||
       payload.tipoProyecto !== actual.tipoProyecto ||
-      payload.estadoPago !== actual.estadoPago ||
       payload.estadoProyecto !==
         (actual.estadoProyecto === 'Desarollo' ? 'Desarrollo' : actual.estadoProyecto) ||
       // El API manda los días como texto ('0') aunque el tipo diga número:
@@ -190,6 +204,25 @@ export function ProjectEditModal({
 
   const onSubmit = async (data: ProjectForm) => {
     if (!project) return
+
+    // El cambio de pago va por su propia ruta para dejar la nota en el
+    // historial; por eso el PATCH ya no lleva estadoPago (si no, se registra dos veces).
+    const estadoPago = data.estadoPago.trim()
+    if (estadoPago !== pagoGuardado) {
+      try {
+        await registrarPagoRequest(project.id, {
+          estadoPago,
+          ...(data.notaPago.trim() ? { nota: data.notaPago.trim() } : {}),
+        })
+      } catch (error) {
+        setError('root', {
+          message: error instanceof Error ? error.message : 'Error al registrar el pago',
+        })
+        return
+      }
+      setPagoGuardado(estadoPago)
+      setRecargarPagos((n) => n + 1)
+    }
 
     const desarrolladorId = data.programadorId ? Number(data.programadorId) : null
     const disenadorId = data.disenadorId ? Number(data.disenadorId) : null
@@ -274,7 +307,14 @@ export function ProjectEditModal({
           <Input
             label="Estado pago"
             placeholder="Ej. 50%, Pagado, Pendiente..."
-            {...register('estadoPago')}
+            maxLength={20}
+            error={errors.estadoPago?.message}
+            {...register('estadoPago', {
+              validate: (value) =>
+                value.trim() !== '' ||
+                pagoGuardado === '' ||
+                'Indica el estado de pago',
+            })}
           />
           <Select
             label="Estado proyecto"
@@ -287,6 +327,22 @@ export function ProjectEditModal({
             error={errors.estadoProyecto?.message}
             {...register('estadoProyecto')}
           />
+        </div>
+
+        <div className="space-y-2">
+          <Input
+            label="Nota del pago"
+            placeholder="Opcional. Ej. Transferencia BCP del 10/11"
+            maxLength={500}
+            {...register('notaPago')}
+          />
+          {project && (
+            <HistorialPagos
+              projectId={project.id}
+              puedeAdministrar={esAdministracion(roleName)}
+              recargar={recargarPagos}
+            />
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -356,6 +412,26 @@ export function ProjectEditModal({
           placeholder="Comentario opcional..."
           {...register('comentario')}
         />
+
+        <div className="space-y-2">
+          <Button
+            type="button"
+            variant="secondary"
+            aria-expanded={verObservaciones}
+            onClick={() => setVerObservaciones((v) => !v)}
+          >
+            {verObservaciones ? 'Ocultar observaciones' : 'Observaciones'}
+          </Button>
+          {/* Se oculta y no se desmonta, para no perder lo escrito al plegarlo. */}
+          <div hidden={!verObservaciones}>
+            <Textarea
+              label="Observaciones"
+              placeholder="Observaciones internas del proyecto..."
+              maxLength={5000}
+              {...register('observaciones')}
+            />
+          </div>
+        </div>
 
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
           <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={onClose}>

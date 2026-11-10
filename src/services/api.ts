@@ -172,9 +172,11 @@ export interface UpdateProjectRequest {
   comentario: string
   tecnologia: string | null
   tipoProyecto: string | null
-  estadoPago: string
+  /** Se omite cuando el cambio va por POST /historial-pagos, para no registrarlo dos veces. */
+  estadoPago?: string
   estadoProyecto: string
   enlaceMateriales?: string | null
+  observaciones?: string | null
   diasSinResponder: number | null
   fechaEntrega: string | null
   fechaEntregaDiseno?: string | null
@@ -191,6 +193,29 @@ export function updateProjectRequest(id: number, data: UpdateProjectRequest) {
     method: 'PATCH',
     body: JSON.stringify(data),
   })
+}
+
+export function getHistorialPagosRequest(id: number) {
+  return apiFetch<import('../types').HistorialPago[]>(`/projects/${id}/historial-pagos`)
+}
+
+/** Cambia el estado de pago y deja la fila con la nota. 409 si es igual al actual. */
+export function registrarPagoRequest(id: number, data: { estadoPago: string; nota?: string }) {
+  return apiFetch<import('../types').Project>(`/projects/${id}/historial-pagos`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+export function editarNotaPagoRequest(id: number, pagoId: number, nota: string | null) {
+  return apiFetch<import('../types').HistorialPago>(`/projects/${id}/historial-pagos/${pagoId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ nota }),
+  })
+}
+
+export function borrarPagoRequest(id: number, pagoId: number) {
+  return apiFetch<void>(`/projects/${id}/historial-pagos/${pagoId}`, { method: 'DELETE' })
 }
 
 export function deleteProjectRequest(id: number) {

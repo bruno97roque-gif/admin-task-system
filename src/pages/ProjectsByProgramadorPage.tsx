@@ -53,6 +53,7 @@ const etapasDelTablero = (conDisenos: boolean) =>
 
 interface ProjectEditForm {
   comentario: string
+  observaciones: string
   fechaEntrega: string
   estadoProyecto: string
 }
@@ -80,6 +81,7 @@ export function ProjectsByProgramadorPage() {
   // La persona de la columna donde se hizo clic: sus pendientes son los que se muestran.
   const [columnaUsuario, setColumnaUsuario] = useState<AppUser | null>(null)
   const [verPendientes, setVerPendientes] = useState(false)
+  const [verObservaciones, setVerObservaciones] = useState(false)
   const fetchResumenPendientes = usePendientesStore((s) => s.fetchResumen)
   const [estadoFiltro, setEstadoFiltro] = useState('')
   const [ordenFiltro, setOrdenFiltro] = useState<OrderMode>('personalizado')
@@ -98,7 +100,7 @@ export function ProjectsByProgramadorPage() {
     formState: { errors },
     setError,
   } = useForm<ProjectEditForm>({
-    defaultValues: { comentario: '', fechaEntrega: '', estadoProyecto: '' },
+    defaultValues: { comentario: '', observaciones: '', fechaEntrega: '', estadoProyecto: '' },
   })
 
   const users = useUsersStore((s) => s.users)
@@ -175,8 +177,10 @@ export function ProjectsByProgramadorPage() {
   const openEditComentario = (project: Project, columnUser: AppUser) => {
     setEditingProject(project)
     setColumnaUsuario(columnUser)
+    setVerObservaciones(Boolean(project.observaciones))
     reset({
       comentario: project.comentario ?? '',
+      observaciones: project.observaciones ?? '',
       fechaEntrega: toDateInputValue(project.fechaEntrega),
       estadoProyecto: project.estadoProyecto,
     })
@@ -186,7 +190,8 @@ export function ProjectsByProgramadorPage() {
     setEditingProject(null)
     setColumnaUsuario(null)
     setVerPendientes(false)
-    reset({ comentario: '', fechaEntrega: '', estadoProyecto: '' })
+    setVerObservaciones(false)
+    reset({ comentario: '', observaciones: '', fechaEntrega: '', estadoProyecto: '' })
   }
 
   const onSubmitComentario = async (data: ProjectEditForm) => {
@@ -194,6 +199,7 @@ export function ProjectsByProgramadorPage() {
 
     const result = await updateProjectComentario(editingProject, {
       comentario: data.comentario,
+      observaciones: data.observaciones,
       fechaEntrega: data.fechaEntrega.trim() || null,
       estadoProyecto: data.estadoProyecto,
     })
@@ -387,6 +393,25 @@ export function ProjectsByProgramadorPage() {
             rows={5}
             {...register('comentario')}
           />
+          <div className="space-y-2">
+            <Button
+              type="button"
+              variant="secondary"
+              aria-expanded={verObservaciones}
+              onClick={() => setVerObservaciones((v) => !v)}
+            >
+              {verObservaciones ? 'Ocultar observaciones' : 'Observaciones'}
+            </Button>
+            {/* Se oculta y no se desmonta, para no perder lo escrito al plegarlo. */}
+            <div hidden={!verObservaciones}>
+              <Textarea
+                label="Observaciones"
+                placeholder="Observaciones internas del proyecto..."
+                maxLength={5000}
+                {...register('observaciones')}
+              />
+            </div>
+          </div>
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
             <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={closeEditComentario}>
               Cancelar

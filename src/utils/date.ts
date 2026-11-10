@@ -27,6 +27,27 @@ export function formatDateTimeDisplay(value: string | null | undefined): string 
   })
 }
 
+/** «dd/mm/aaaa hh:mm» en hora de Lima, sin importar la zona del navegador. */
+export function formatLimaDateTime(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('es-PE', {
+      timeZone: 'America/Lima',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  )
+  return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`
+}
+
 function pad(value: number): string {
   return String(value).padStart(2, '0')
 }

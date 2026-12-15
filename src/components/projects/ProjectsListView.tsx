@@ -58,6 +58,7 @@ interface ProjectForm {
   name: string
   descripcion: string
   enlaceMateriales: string
+  linkProyecto: string
   tipoProyecto: string
   grupo: string
   seguimientoId: string
@@ -75,6 +76,7 @@ const emptyForm: ProjectForm = {
   name: '',
   descripcion: '',
   enlaceMateriales: '',
+  linkProyecto: '',
   tipoProyecto: '',
   grupo: '',
   seguimientoId: '',
@@ -295,6 +297,7 @@ export function ProjectsListView({
       seguimientoId: Number(data.seguimientoId),
       comentario: data.comentario.trim(),
       enlaceMateriales: data.enlaceMateriales.trim() || null,
+      linkProyecto: data.linkProyecto.trim() || null,
       ...(showTipoProyecto && {
         tipoProyecto: data.tipoProyecto.trim() || null,
       }),
@@ -419,6 +422,7 @@ export function ProjectsListView({
               <th className="px-4 py-3 font-medium">Grupo</th>
               <th className="px-4 py-3 font-medium">Seguimiento</th>
               <th className="px-4 py-3 font-medium">Tecnología</th>
+              <th className="px-4 py-3 font-medium">Link</th>
               <th className="px-4 py-3 font-medium">Usuarios</th>
               <th className="px-4 py-3 font-medium text-right">Acciones</th>
             </tr>
@@ -426,19 +430,19 @@ export function ProjectsListView({
           <tbody className="divide-y divide-border">
             {loading && projects.length === 0 ? (
               <tr>
-                <td colSpan={showTipoProyecto ? 10 : 9} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={showTipoProyecto ? 11 : 10} className="px-4 py-8 text-center text-slate-500">
                   Cargando proyectos...
                 </td>
               </tr>
             ) : projects.length === 0 ? (
               <tr>
-                <td colSpan={showTipoProyecto ? 10 : 9} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={showTipoProyecto ? 11 : 10} className="px-4 py-8 text-center text-slate-500">
                   No hay proyectos registrados
                 </td>
               </tr>
             ) : filteredProjects.length === 0 ? (
               <tr>
-                <td colSpan={showTipoProyecto ? 10 : 9} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={showTipoProyecto ? 11 : 10} className="px-4 py-8 text-center text-slate-500">
                   No hay proyectos que coincidan con los filtros
                 </td>
               </tr>
@@ -487,6 +491,21 @@ export function ProjectsListView({
                         <TecnologiaIcon tecnologia={project.tecnologia} />
                         {project.tecnologia}
                       </span>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-slate-400">
+                    {project.linkProyecto ? (
+                      <a
+                        href={project.linkProyecto}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="whitespace-nowrap text-sky-400 hover:underline"
+                        title={project.linkProyecto}
+                      >
+                        Abrir ↗
+                      </a>
                     ) : (
                       '—'
                     )}
@@ -603,6 +622,14 @@ export function ProjectsListView({
             placeholder="https://drive.google.com/drive/folders/..."
             error={errors.enlaceMateriales?.message}
             {...register('enlaceMateriales')}
+          />
+
+          <Input
+            label="Link del proyecto (opcional)"
+            type="url"
+            placeholder="https://..."
+            error={errors.linkProyecto?.message}
+            {...register('linkProyecto')}
           />
 
           {showTipoProyecto && (

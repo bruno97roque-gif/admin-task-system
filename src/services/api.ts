@@ -151,6 +151,7 @@ export interface CreateProjectRequest {
   comentario: string
   tipoProyecto?: string | null
   enlaceMateriales?: string | null
+  linkProyecto?: string | null
   fechaEntregaDiseno?: string | null
   disenadorId?: number | null
   desarrolladorId?: number | null
@@ -176,6 +177,7 @@ export interface UpdateProjectRequest {
   estadoPago?: string
   estadoProyecto: string
   enlaceMateriales?: string | null
+  linkProyecto?: string | null
   observaciones?: string | null
   diasSinResponder: number | null
   fechaEntrega: string | null

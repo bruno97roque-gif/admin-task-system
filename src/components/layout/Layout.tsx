@@ -11,13 +11,16 @@ import {
   IoFolderOpenOutline,
   IoGridOutline,
   IoLayersOutline,
+  IoLinkOutline,
   IoLogOutOutline,
   IoMailOutline,
   IoMegaphoneOutline,
   IoMenuOutline,
+  IoMoonOutline,
   IoNotificationsOutline,
   IoPersonOutline,
   IoShieldOutline,
+  IoSunnyOutline,
   IoTimeOutline,
   IoVideocamOutline,
 } from 'react-icons/io5'
@@ -41,6 +44,7 @@ const navItems = [
   { to: '/', label: 'Dashboard', icon: IoGridOutline, end: true },
   { to: '/proyectos', label: 'Proyectos', icon: IoFolderOpenOutline, end: true },
   { to: '/vista-global', label: 'Vista Global', icon: IoLayersOutline },
+  { to: '/links', label: 'Links', icon: IoLinkOutline },
   { to: '/projects/admin', label: 'En espera', icon: IoTimeOutline },
   { to: '/proyectos/programador', label: 'Developers', icon: IoCodeSlashOutline },
   { to: '/proyectos/diseno', label: 'Diseñadores', icon: IoColorPaletteOutline },
@@ -54,6 +58,31 @@ const navItems = [
   { to: '/roles', label: 'Roles', icon: IoShieldOutline },
   { to: '/archivados', label: 'Archivados', icon: IoArchiveOutline },
 ]
+
+/** Alterna modo claro/oscuro. El tema vive en `data-theme` del <html> (lo pone index.html al cargar). */
+function BotonTema({ size = 20 }: { size?: number }) {
+  const [claro, setClaro] = useState(() => document.documentElement.dataset.theme === 'light')
+
+  const alternar = () => {
+    const siguiente = !claro
+    if (siguiente) document.documentElement.dataset.theme = 'light'
+    else delete document.documentElement.dataset.theme
+    localStorage.setItem('websy-tema', siguiente ? 'light' : 'dark')
+    setClaro(siguiente)
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={alternar}
+      title={claro ? 'Modo oscuro' : 'Modo claro'}
+      aria-label={claro ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
+      className="shrink-0 rounded-lg p-2 text-slate-400 transition-colors hover:bg-surface-overlay hover:text-slate-200"
+    >
+      {claro ? <IoMoonOutline size={size} /> : <IoSunnyOutline size={size} />}
+    </button>
+  )
+}
 
 /** Campanita con el contador de no leídas. Abre el panel lateral. */
 function CampanaNotificaciones({
@@ -250,6 +279,7 @@ export function Layout() {
                   <IoMailOutline size={20} />
                 </a>
               )}
+              <BotonTema />
               <CampanaNotificaciones
                 noLeidas={noLeidas}
                 onClick={() => {
@@ -287,6 +317,7 @@ export function Layout() {
               <p className="truncate text-xs text-slate-500">{user.name}</p>
             )}
           </div>
+          <BotonTema size={22} />
           <CampanaNotificaciones
             noLeidas={noLeidas}
             size={22}

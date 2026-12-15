@@ -4,6 +4,7 @@ import { AnaliticaPage } from '../pages/AnaliticaPage'
 import { ArchivadosPage } from '../pages/ArchivadosPage'
 import { ComunicadosPage } from '../pages/ComunicadosPage'
 import { DashboardPage } from '../pages/DashboardPage'
+import { LinksPage } from '../pages/LinksPage'
 import { LoginPage } from '../pages/LoginPage'
 import { NotasPage } from '../pages/NotasPage'
 import { NotificacionesPage } from '../pages/NotificacionesPage'
@@ -37,6 +38,7 @@ export function AppRouter() {
               <Route path="vista-global" element={<VistaGlobalPage />} />
               <Route path="proyectos-terminados" element={<ProyectosTerminadosPage />} />
               <Route path="archivados" element={<ArchivadosPage />} />
+              <Route path="links" element={<LinksPage />} />
               <Route path="projects/admin" element={<ProjectsAdminPage />} />
               <Route path="proyectos/programador" element={<ProjectsByProgramadorPage />} />
               <Route path="proyectos/diseno" element={<ProjectsByDisenoPage />} />

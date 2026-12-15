@@ -35,6 +35,7 @@ interface ProjectForm {
   name: string
   descripcion: string
   enlaceMateriales: string
+  linkProyecto: string
   tipoProyecto: string
   grupo: string
   seguimientoId: string
@@ -117,6 +118,7 @@ export function ProjectEditModal({
         name: project.name,
         descripcion: project.descripcion,
         enlaceMateriales: project.enlaceMateriales ?? '',
+        linkProyecto: project.linkProyecto ?? '',
         tipoProyecto: project.tipoProyecto ?? '',
         grupo: project.grupo,
         seguimientoId: String(project.seguimientoId),
@@ -163,6 +165,7 @@ export function ProjectEditModal({
     name: data.name.trim(),
     descripcion: data.descripcion.trim(),
     enlaceMateriales: data.enlaceMateriales.trim() || null,
+    linkProyecto: data.linkProyecto.trim() || null,
     grupo: data.grupo,
     seguimientoId: Number(data.seguimientoId),
     comentario: data.comentario.trim(),
@@ -185,6 +188,7 @@ export function ProjectEditModal({
       payload.name !== actual.name ||
       payload.descripcion !== actual.descripcion ||
       (payload.enlaceMateriales ?? null) !== (actual.enlaceMateriales ?? null) ||
+      (payload.linkProyecto ?? null) !== (actual.linkProyecto ?? null) ||
       payload.grupo !== actual.grupo ||
       payload.seguimientoId !== actual.seguimientoId ||
       payload.comentario !== actual.comentario ||
@@ -432,6 +436,14 @@ export function ProjectEditModal({
             />
           </div>
         </div>
+
+        <Input
+          label="Link del proyecto"
+          type="url"
+          placeholder="https://..."
+          error={errors.linkProyecto?.message}
+          {...register('linkProyecto')}
+        />
 
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
           <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={onClose}>

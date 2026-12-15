@@ -20,6 +20,8 @@ export interface Project {
   comentario: string
   /** Carpeta de Drive con todo el material del proyecto. */
   enlaceMateriales: string | null
+  /** Link del proyecto (sitio publicado o staging). */
+  linkProyecto?: string | null
   /** Notas internas del proyecto (no son las observaciones del cliente del flujo). */
   observaciones?: string | null
   diasSinResponder: number | null
